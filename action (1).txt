@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>프레임 독서 · 보호자 동의와 계정 관리</title>
+<style>
+:root{--bg:#faf8f4;--ink:#2a2622;--mute:#6b645c;--line:#e4dfd6;--card:#f1ece3;--accent:#7a4e2d;--btn:#3b2f26}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1a18;--ink:#ece7df;--mute:#a59d92;--line:#36322d;--card:#26231f;--accent:#d9a77e;--btn:#d9a77e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:600px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:24px;font-weight:500;line-height:1.4;margin:0 0 8px}
+h2{font-size:17px;font-weight:500;margin:24px 0 8px}
+p,li{margin:0 0 8px}
+ul{padding-left:20px;margin:0 0 8px}
+a{color:var(--accent)}
+.box{background:var(--card);border-radius:12px;padding:16px;margin:16px 0}
+.muted{color:var(--mute);font-size:14px}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:24px}
+button{font:inherit;min-height:48px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:0 16px;cursor:pointer}
+button.main{background:var(--btn);border-color:var(--btn);color:var(--bg);font-weight:500}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mute);margin:16px 0 4px}
+input{font:inherit;width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:transparent;color:var(--ink)}
+[hidden]{display:none!important}
+#msg{min-height:24px;margin-top:12px}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<p id="loading">불러오는 중이에요…</p>
+
+<section id="consent" hidden>
+  <h1>자녀의 ‘프레임 독서’ 계정 만들기에 동의해 주세요</h1>
+  <p>만 14세 미만 자녀가 이 이메일(<b id="gEmail"></b>)을 보호자 연락처로 적고, 독서 기록 앱 ‘프레임 독서’의 계정을 만들려고 해요. 「개인정보 보호법」에 따라 보호자의 동의가 있어야 자녀의 계정을 만들 수 있어요. 아래 내용을 읽고 동의 여부를 골라 주세요.</p>
+  <div class="box">
+    <h2 style="margin-top:0">동의하시면 처리하는 정보</h2>
+    <ul>
+      <li>처리하는 곳: 프레임 연구실 (대표 김민정)</li>
+      <li>자녀에게서 받는 정보: 이메일 주소, 비밀번호(암호화해서 보관), 앱에 적은 독서 기록, 자가진단 설문 응답(선택)</li>
+      <li>보호자에게서 받는 정보: 이름, 이메일 주소, 동의한 날짜 (동의 기록으로 보관)</li>
+      <li>쓰는 목적: 자녀의 로그인과 계정 관리, 여러 기기에서 같은 기록 보기, 보호자 동의 확인과 기록, 누구의 답인지 알 수 없는 독서 습관 통계</li>
+      <li>보관 기간: 자녀가 계정을 지울 때까지. 계정을 지우면 동의 기록도 함께 지워요.</li>
+      <li>처리를 맡기는 곳과 국외 이전: Google LLC(Firebase). 로그인 정보는 미국에서 처리되고, 독서 기록은 서울에 있는 서버에 저장해요.</li>
+      <li>광고, 이용 분석 도구, 추적은 쓰지 않아요. 인증샷 사진은 기기에만 저장해요.</li>
+    </ul>
+    <p class="muted">동의하지 않으셔도 돼요. 동의하지 않으면 자녀는 계정 없이 그 기기에서만 앱을 써요. 기능은 같고, 여러 기기 동기화만 쓸 수 없어요.</p>
+    <p class="muted">자세한 내용은 <a href="privacy.html">개인정보 처리방침</a>에 있어요.</p>
+  </div>
+  <div class="btns">
+    <button type="button" class="main" id="yes">동의합니다</button>
+    <button type="button" id="no">동의하지 않아요</button>
+  </div>
+</section>
+
+<section id="reset" hidden>
+  <h1>새 비밀번호 정하기</h1>
+  <p>계정: <b id="rEmail"></b></p>
+  <label for="pw">새 비밀번호 (6자 이상)</label>
+  <input id="pw" type="password" autocomplete="new-password" maxlength="64">
+  <div class="btns"><button type="button" class="main" id="pwGo">비밀번호 바꾸기</button></div>
+</section>
+
+<section id="done" hidden>
+  <h1 id="doneT"></h1>
+  <p id="doneP"></p>
+</section>
+
+<p id="msg" role="alert"></p>
+<footer>프레임 연구실 · 문의 <a href="mailto:grace809996@gmail.com">grace809996@gmail.com</a> · <a href="privacy.html">개인정보 처리방침</a></footer>
+</main>
+<script src="firebase-13.5.1.js"></script>
+<script>
+/* Firebase 계정 메일의 링크가 열리는 페이지예요 (Authentication > 템플릿 > 작업 URL 맞춤설정).
+   verifyEmail: 만 14세 미만 자녀의 보호자 동의. 보호자가 '동의합니다'를 눌러야만 메일 인증을 끝내고, 앱은 그걸로 동의를 확인해요.
+   resetPassword: 비밀번호 바꾸기. */
+(function(){
+var CONFIG={apiKey:"AIzaSyBhyjBI9DJkS5B-CIslFcArokbxynUyP7w",authDomain:"frame-reading.firebaseapp.com",projectId:"frame-reading",storageBucket:"frame-reading.firebasestorage.app",messagingSenderId:"569252495046",appId:"1:569252495046:web:200faf3473d3d24fbfa1c7"};
+var $=function(id){return document.getElementById(id)};
+var q=new URLSearchParams(location.search),mode=q.get('mode'),code=q.get('oobCode');
+function show(id){['loading','consent','reset','done'].forEach(function(s){$(s).hidden=s!==id})}
+function done(t,p){$('doneT').textContent=t;$('doneP').textContent=p;$('msg').textContent='';show('done')}
+var BAD='링크가 만료되었거나 이미 쓰였어요.';
+function fail(e){var c=e&&e.code||'';
+  if(/expired|invalid-action-code/.test(c))return done(BAD,mode==='verifyEmail'?'자녀 앱에서 ‘메일 다시 보내기’를 누르면 새 메일이 가요.':'앱에서 ‘비밀번호를 잊었어요’를 다시 눌러 주세요.');
+  if(/network/.test(c))return void($('msg').textContent='인터넷 연결을 확인하고 다시 눌러 주세요.');
+  $('msg').textContent='잠시 문제가 생겼어요. 다시 해 주세요.'}
+if(!window.FB||!code){done('잘못된 링크예요.','메일에 있는 링크를 그대로 눌러 주세요.');return}
+var app=FB.initializeApp(CONFIG),auth=FB.initializeAuth(app,{persistence:FB.inMemoryPersistence});auth.languageCode='ko';
+if(mode==='verifyEmail'){
+  FB.checkActionCode(auth,code).then(function(info){$('gEmail').textContent=info&&info.data&&info.data.email||'';show('consent')}).catch(function(e){show('done');fail(e)});
+  $('yes').onclick=function(){var b=this;b.disabled=true;$('no').disabled=true;$('msg').textContent='확인하는 중이에요…';
+    FB.applyActionCode(auth,code).then(function(){done('동의를 확인했어요. 고맙습니다.','자녀가 앱에서 ‘동의 확인하기’를 누르면 가입을 마칠 수 있어요. 나중에 동의를 거두거나 자녀의 정보를 지우고 싶으면 아래 이메일로 알려 주세요.')})
+      .catch(function(e){b.disabled=false;$('no').disabled=false;fail(e)})};
+  $('no').onclick=function(){done('동의하지 않으셨어요.','자녀의 계정은 만들어지지 않아요. 자녀는 계정 없이 그 기기에서 앱을 계속 쓸 수 있어요. 보호자 이메일 기록을 바로 지우고 싶으면 아래 이메일로 알려 주세요.')};
+}else if(mode==='resetPassword'){
+  FB.verifyPasswordResetCode(auth,code).then(function(email){$('rEmail').textContent=email;show('reset');$('pw').focus()}).catch(function(e){show('done');fail(e)});
+  $('pwGo').onclick=function(){var pw=$('pw').value,b=this;if(pw.length<6){$('msg').textContent='비밀번호는 6자 이상으로 정해 주세요.';return}
+    b.disabled=true;$('msg').textContent='바꾸는 중이에요…';
+    FB.confirmPasswordReset(auth,code,pw).then(function(){done('비밀번호를 바꿨어요.','앱에서 새 비밀번호로 로그인해 주세요.')})
+      .catch(function(e){b.disabled=false;if(e&&/weak-password/.test(e.code)){$('msg').textContent='더 긴 비밀번호로 정해 주세요.';return}fail(e)})};
+}else{done('이 링크는 여기서 처리할 수 없어요.','도움이 필요하면 아래 이메일로 알려 주세요.')}
+})();
+</script>
+</body>
+</html>
